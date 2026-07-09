@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUIZ FOOT — Le plus grand quiz de foot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night: #0A1128; --pitch: #0B3D2E; --floodlight: #F5F5F0;
+  --net-gold: #E8B923; --panel: #0F1B3D; --panel-edge: rgba(232,185,35,0.18);
+  --good: #3ABF7C; --bad: #E63946;
+}
+*{ box-sizing:border-box; }
+html,body{
+  margin:0; padding:0;
+  background: radial-gradient(120% 140% at 50% -10%, #142255 0%, var(--night) 55%, #060912 100%);
+  color: var(--floodlight); font-family:'Roboto Mono', monospace;
+  min-height:100vh; display:flex; justify-content:center; padding: 20px 14px 50px;
+}
+.wrap{ width:100%; max-width: 480px; }
+.adslot{
+  width:100%; height: 60px; border-radius:8px; border:1px dashed rgba(255,255,255,0.2);
+  display:flex; align-items:center; justify-content:center; font-size:11px; opacity:0.4; margin-bottom:14px;
+  letter-spacing:0.1em;
+}
+.eyebrow{ font-family:'Teko', sans-serif; letter-spacing:0.35em; font-size:13px; color:var(--net-gold); text-align:center; margin-bottom:4px; font-weight:600; }
+h1{
+  font-family:'Teko', sans-serif; font-weight:700; font-size:40px; letter-spacing:0.02em; text-align:center;
+  margin:0 0 18px; line-height:0.95;
+  background: linear-gradient(180deg, #fff 0%, #cdd3e8 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.card{
+  background: linear-gradient(180deg, var(--panel) 0%, #0A1330 100%);
+  border:1px solid var(--panel-edge); border-radius:14px; padding:20px; margin-bottom:14px;
+}
+.screen{ display:none; }
+.screen.active{ display:block; }
+
+.hud{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.hud .score{ font-family:'Teko', sans-serif; font-size:22px; color:var(--net-gold); font-weight:600; }
+.hud .qnum{ font-size:12px; opacity:0.6; }
+.timer-track{ width:100%; height:6px; border-radius:3px; background:rgba(255,255,255,0.1); overflow:hidden; margin-bottom:18px; }
+.timer-fill{ height:100%; background: var(--net-gold); width:100%; }
+
+.question{ font-family:'Teko', sans-serif; font-size:24px; line-height:1.15; margin-bottom:18px; }
+.answers{ display:flex; flex-direction:column; gap:10px; }
+.answer-btn{
+  text-align:left; padding:13px 14px; border-radius:9px; border:1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.05); color: var(--floodlight); font-family:'Roboto Mono', monospace;
+  font-size:14px; cursor:pointer;
+}
+.answer-btn:active{ transform: translateY(1px); }
+.answer-btn.correct{ background: rgba(58,191,124,0.25); border-color: var(--good); }
+.answer-btn.wrong{ background: rgba(230,57,70,0.25); border-color: var(--bad); }
+.answer-btn.disabled{ pointer-events:none; opacity:0.7; }
+
+.big-btn{
+  width:100%; font-family:'Teko', sans-serif; font-weight:600; font-size:20px; letter-spacing:0.05em;
+  padding:14px 0; border-radius:9px; border:none; cursor:pointer; text-transform:uppercase;
+  background: linear-gradient(180deg, #F0C33A, var(--net-gold)); color:#241a02; margin-top:6px;
+}
+.centered{ text-align:center; }
+.subtle{ opacity:0.6; font-size:12px; text-align:center; margin-top:6px; }
+
+.final-score{ font-family:'Teko', sans-serif; font-size:52px; text-align:center; color:var(--net-gold); line-height:1; margin: 6px 0 4px; }
+.final-label{ text-align:center; font-size:12px; opacity:0.6; letter-spacing:0.1em; margin-bottom:16px; }
+input#playerName{
+  width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); border-radius:8px;
+  color:var(--floodlight); font-family:'Roboto Mono', monospace; font-size:14px; padding:11px 12px; margin-bottom:10px;
+}
+
+.lb-title{ font-family:'Teko', sans-serif; letter-spacing:0.2em; font-size:13px; color:var(--net-gold); margin-bottom:10px; }
+.lb-row{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:13px; }
+.lb-row .rank{ opacity:0.5; width:22px; }
+.lb-row .lbname{ flex:1; }
+.lb-row .lbscore{ font-weight:700; color:var(--net-gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="adslot">EMPLACEMENT PUB (ex: Google AdSense)</div>
+  <div class="eyebrow">ES-TU UN VRAI SUPPORTER ?</div>
+  <h1>QUIZ FOOT</h1>
+
+  <div id="startScreen" class="screen active">
+    <div class="card centered">
+      <p style="opacity:0.8; font-size:14px; margin-top:0;">10 questions au hasard. Réponds vite pour marquer plus de points.</p>
+      <button class="big-btn" id="beginBtn">▶ Commencer le quiz</button>
+    </div>
+    <div class="card">
+      <div class="lb-title">MEILLEURS SCORES</div>
+      <div id="leaderboardPreview">Chargement…</div>
+    </div>
+  </div>
+
+  <div id="quizScreen" class="screen">
+    <div class="card">
+      <div class="hud">
+        <div class="qnum" id="qnum">Question 1/10</div>
+        <div class="score">🏆 <span id="liveScore">0</span></div>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="question" id="questionText">—</div>
+      <div class="answers" id="answersWrap"></div>
+    </div>
+  </div>
+
+  <div id="endScreen" class="screen">
+    <div class="card">
+      <div class="final-label">SCORE FINAL</div>
+      <div class="final-score" id="finalScore">0</div>
+      <div class="subtle" id="finalDetail">0/10 bonnes réponses</div>
+      <input type="text" id="playerName" placeholder="Ton pseudo" maxlength="18">
+      <button class="big-btn" id="submitScoreBtn">Enregistrer mon score</button>
+      <button class="big-btn" id="replayBtn" style="background:rgba(255,255,255,0.08); color:var(--floodlight); margin-top:8px;">↺ Rejouer</button>
+    </div>
+    <div class="card">
+      <div class="lb-title">CLASSEMENT</div>
+      <div id="leaderboardFull">Chargement…</div>
+    </div>
+  </div>
+
+  <div class="adslot">EMPLACEMENT PUB (ex: Google AdSense)</div>
+</div>
+
+<script>
+(function(){
+  const QUESTIONS = [
+    {q:"Combien de joueurs une équipe de foot a-t-elle sur le terrain (gardien inclus) ?", a:["9","10","11","12"], c:2},
+    {q:"Quel pays a remporté la Coupe du Monde 2018 ?", a:["Croatie","France","Belgique","Angleterre"], c:1},
+    {q:"Quel pays a organisé la première Coupe du Monde en 1930 ?", a:["Brésil","Italie","Uruguay","France"], c:2},
+    {q:"Combien de fois le Brésil a-t-il gagné la Coupe du Monde ?", a:["3","4","5","6"], c:2},
+    {q:"Quelle est la durée d'un match de foot (temps réglementaire) ?", a:["80 minutes","90 minutes","100 minutes","120 minutes"], c:1},
+    {q:"Qui est surnommé 'Pelé' ?", a:["Edson Arantes do Nascimento","Ronaldo de Assis","Kaká","Romário"], c:0},
+    {q:"Quel club a remporté le plus de Ligues des Champions de l'histoire ?", a:["FC Barcelone","AC Milan","Real Madrid","Bayern Munich"], c:2},
+    {q:"Combien de temps dure une mi-temps de match ?", a:["30 minutes","45 minutes","40 minutes","50 minutes"], c:1},
+    {q:"Quel pays a inventé les règles modernes du football en 1863 ?", a:["Écosse","France","Angleterre","Pays-Bas"], c:2},
+    {q:"Quelle couleur de carton signifie une expulsion ?", a:["Jaune","Rouge","Bleu","Noir"], c:1},
+    {q:"Combien de Ballons d'Or Lionel Messi a-t-il remportés (record actuel) ?", a:["6","7","8","9"], c:2},
+    {q:"Quel pays a remporté la Coupe du Monde 2022 au Qatar ?", a:["France","Argentine","Croatie","Maroc"], c:1},
+    {q:"Quelle est la longueur approximative d'un terrain officiel ?", a:["90 mètres","105 mètres","120 mètres","150 mètres"], c:1},
+    {q:"Qui est devenu en 2026 le meilleur buteur de l'histoire de la Coupe du Monde, dépassant Miroslav Klose ?", a:["Kylian Mbappé","Lionel Messi","Cristiano Ronaldo","Erling Haaland"], c:1},
+    {q:"Combien de remplacements maximum sont autorisés dans la plupart des compétitions officielles depuis 2022 ?", a:["3","4","5","6"], c:2},
+    {q:"Quel club anglais est surnommé 'les Reds' ?", a:["Manchester United","Arsenal","Liverpool","Chelsea"], c:2},
+    {q:"Dans quel pays se trouve le stade du Camp Nou ?", a:["Espagne","Portugal","Italie","France"], c:0},
+    {q:"Quelle sanction est donnée pour une faute grave dans la surface de réparation ?", a:["Corner","Penalty","Coup franc direct hors surface","Touche"], c:1},
+    {q:"Quel joueur est connu pour son but de la main surnommé 'la main de Dieu' ?", a:["Pelé","Diego Maradona","Zinédine Zidane","Johan Cruyff"], c:1},
+    {q:"Combien d'équipes participaient à la phase finale de la Coupe du Monde 2018 ?", a:["24","30","32","36"], c:2},
+    {q:"Quel est le surnom de l'équipe nationale du Brésil ?", a:["La Seleção","Les Bleus","La Roja","Les Diables Rouges"], c:0},
+    {q:"Quel pays a remporté l'Euro 2016 ?", a:["France","Allemagne","Portugal","Espagne"], c:2},
+    {q:"Combien de fois l'Allemagne a-t-elle gagné la Coupe du Monde ?", a:["2","3","4","5"], c:2},
+    {q:"Combien de Ballons d'Or Cristiano Ronaldo a-t-il remportés ?", a:["3","4","5","6"], c:2},
+    {q:"Sur quel continent se trouve le stade Maracanã ?", a:["Amérique du Sud","Europe","Afrique","Asie"], c:0},
+    {q:"Qui a remporté le Ballon d'Or masculin 2025 ?", a:["Lamine Yamal","Ousmane Dembélé","Vitinha","Kylian Mbappé"], c:1},
+    {q:"Avec quel club Ousmane Dembélé a-t-il remporté le Ballon d'Or 2025 ?", a:["FC Barcelone","Paris Saint-Germain","Real Madrid","Bayern Munich"], c:1},
+    {q:"Combien de buts détenait Miroslav Klose avant que son record de la Coupe du Monde ne soit dépassé en 2026 ?", a:["13","14","15","16"], c:3},
+    {q:"Quel club a remporté la Ligue des Champions en 2025 ET en 2026 (back-to-back) ?", a:["Real Madrid","Manchester City","Paris Saint-Germain","Bayern Munich"], c:2},
+    {q:"Contre quel club le PSG a-t-il gagné en finale de la Ligue des Champions 2026 ?", a:["Liverpool","Arsenal","Chelsea","Bayern Munich"], c:1},
+    {q:"Dans quelle ville s'est jouée la finale de la Ligue des Champions 2026 ?", a:["Londres","Munich","Budapest","Istanbul"], c:2},
+    {q:"Quel entraîneur a mené le PSG à deux titres de champion d'Europe consécutifs (2025 et 2026) ?", a:["Christophe Galtier","Luis Enrique","Thomas Tuchel","Mauricio Pochettino"], c:1},
+    {q:"Combien de titres consécutifs de Ligue des Champions le Real Madrid avait-il remportés entre 2016 et 2018 ?", a:["2","3","4","5"], c:1},
+    {q:"Quel pays a remporté l'Euro 2024 ?", a:["Angleterre","Allemagne","Espagne","France"], c:2},
+    {q:"Quel pays a remporté la Copa América 2024 ?", a:["Brésil","Colombie","Uruguay","Argentine"], c:3},
+    {q:"Combien de pays co-organisent la Coupe du Monde 2026 ?", a:["1","2","3","4"], c:2},
+    {q:"Quels pays organisent la Coupe du Monde 2026 ?", a:["USA, Canada, Mexique","USA, Brésil, Canada","Mexique, Espagne, USA","Canada, Angleterre, USA"], c:0},
+    {q:"Combien d'équipes participent pour la première fois à la Coupe du Monde 2026 ?", a:["32","40","48","64"], c:2},
+    {q:"Combien de matchs sont prévus au total lors de la Coupe du Monde 2026 ?", a:["64","80","96","104"], c:3},
+    {q:"Dans quel stade se joue la finale de la Coupe du Monde 2026 ?", a:["SoFi Stadium","MetLife Stadium","AT&T Stadium","Rose Bowl"], c:1},
+    {q:"Quelle équipe a éliminé le Portugal de Cristiano Ronaldo en 8e de finale de la Coupe du Monde 2026 ?", a:["Espagne","Maroc","Argentine","Brésil"], c:0},
+    {q:"Quel joueur français est devenu meilleur buteur de l'histoire de l'équipe de France pendant la Coupe du Monde 2026 ?", a:["Antoine Griezmann","Kylian Mbappé","Olivier Giroud","Karim Benzema"], c:1},
+    {q:"Qui détient le record du plus grand nombre de buts en une seule édition de Coupe du Monde (13 buts en 1958) ?", a:["Pelé","Just Fontaine","Gerd Müller","Ronaldo"], c:1},
+    {q:"Quel pays a remporté la Coupe du Monde 1966 ?", a:["Angleterre","Allemagne","Brésil","Italie"], c:0},
+    {q:"Quel pays a remporté la Coupe du Monde 1986, portée par Diego Maradona ?", a:["Brésil","Argentine","Italie","Uruguay"], c:1},
+    {q:"Quel pays a remporté la Coupe du Monde 1998, organisée en France ?", a:["Brésil","Allemagne","France","Pays-Bas"], c:2},
+    {q:"Quel pays a remporté la Coupe du Monde 2010 en Afrique du Sud ?", a:["Pays-Bas","Espagne","Allemagne","Brésil"], c:1},
+    {q:"Quel pays a remporté la Coupe du Monde 2014, organisée au Brésil ?", a:["Argentine","Brésil","Allemagne","Pays-Bas"], c:2},
+    {q:"Combien de fois l'Argentine a-t-elle remporté la Coupe du Monde (avant 2026) ?", a:["1","2","3","4"], c:2},
+    {q:"Quel joueur est surnommé 'CR7' ?", a:["Cristiano Ronaldo","Carlos Ramirez","Carlos Rodriguez","Cesar Ramos"], c:0},
+    {q:"Comment se surnomme l'équipe nationale d'Argentine ?", a:["La Albiceleste","La Roja","La Furia","Les Gauchos"], c:0},
+    {q:"Comment se surnomme l'équipe nationale d'Espagne ?", a:["La Roja","La Furia Azul","Los Rojos","La Ibérica"], c:0},
+    {q:"Comment se surnomme l'équipe nationale d'Allemagne ?", a:["Die Adler","Die Mannschaft","Der Panzer","Die Löwen"], c:1},
+    {q:"Quel est le nom du stade de Manchester United ?", a:["The Emirates","Anfield","Old Trafford","Stamford Bridge"], c:2},
+    {q:"Quel club joue à Anfield ?", a:["Everton","Liverpool","Manchester City","Arsenal"], c:1},
+    {q:"Dans quelle ville italienne l'AC Milan et l'Inter Milan sont-ils basés ?", a:["Rome","Turin","Milan","Naples"], c:2},
+    {q:"Comment s'appelle le championnat de première division anglaise ?", a:["Premier League","Championship","La Liga","Serie A"], c:0},
+    {q:"Comment s'appelle le championnat de première division espagnole ?", a:["La Liga","Primera B","Liga MX","Serie A"], c:0},
+    {q:"Comment s'appelle le championnat de première division italienne ?", a:["Bundesliga","Serie A","Ligue 1","Eredivisie"], c:1},
+    {q:"Comment s'appelle le championnat de première division allemande ?", a:["Bundesliga","Ligue 1","Serie A","Premier League"], c:0},
+    {q:"Comment s'appelle le championnat de première division française ?", a:["Ligue 2","Ligue 1","Division 1","Coupe de France"], c:1},
+    {q:"Que signifie l'acronyme VAR au football ?", a:["Video Assistant Referee","Very Active Referee","Virtual Analysis Report","Video Action Replay"], c:0},
+    {q:"Que signifie l'acronyme FIFA ?", a:["Fédération Internationale de Football Association","Football International Federation Alliance","Federal International Football Association","France International Football Alliance"], c:0},
+    {q:"Que signifie l'acronyme UEFA ?", a:["Union Européenne de Football Association","Union of European Football Associations","United European Football Alliance","Union Élite du Football Amateur"], c:1},
+    {q:"Comment appelle-t-on le fait de marquer 3 buts dans un même match ?", a:["Un doublé","Un triplé","Un hat-trick","Un carton plein"], c:2},
+    {q:"Comment appelle-t-on un but marqué contre son propre camp ?", a:["Un but refusé","Un but contre son camp","Un autogoal officiel","Une erreur de but"], c:1},
+    {q:"Quand un corner est-il accordé à l'équipe attaquante ?", a:["Quand le ballon sort par la ligne de touche","Quand un défenseur touche le ballon en dernier avant qu'il ne sorte derrière son but","Quand l'arbitre siffle une faute","Quand le gardien attrape le ballon"], c:1},
+    {q:"Que récompense le 'Soulier d'Or' (Golden Boot) lors d'un tournoi ?", a:["Le meilleur gardien","Le meilleur jeune joueur","Le meilleur buteur","Le joueur le plus discipliné"], c:2},
+    {q:"Comment appelle-t-on le fait de passer le ballon entre les jambes d'un adversaire ?", a:["Un petit pont (nutmeg)","Un grand pont","Une roulette","Un crochet"], c:0},
+    {q:"Combien d'arbitres officient généralement sur le terrain lors d'un match officiel (central + assistants) ?", a:["2","3","4","5"], c:1},
+    {q:"Quel joueur a inscrit un but resté célèbre appelé 'le but du siècle' en 1986 ?", a:["Pelé","Diego Maradona","Michel Platini","Zico"], c:1},
+    {q:"Quelle équipe est surnommée 'les Three Lions' ?", a:["Pays de Galles","Écosse","Angleterre","Irlande"], c:2},
+    {q:"Quelle équipe est surnommée 'les Bleus' ?", a:["Italie","France","Argentine","Uruguay"], c:1},
+    {q:"Quelle équipe est surnommée 'les Diables Rouges' ?", a:["Belgique","Pays-Bas","Espagne","Croatie"], c:0},
+    {q:"Quelle équipe est surnommée 'les Oranje' ?", a:["Belgique","Pays-Bas","Suède","Danemark"], c:1},
+    {q:"Quel joueur portugais a disputé sa dernière Coupe du Monde en 2026 ?", a:["Bruno Fernandes","Bernardo Silva","Cristiano Ronaldo","João Félix"], c:2},
+    {q:"Quel club espagnol joue au stade du Camp Nou ?", a:["Real Madrid","FC Barcelone","Atlético Madrid","Séville FC"], c:1},
+    {q:"Quel club madrilène a remporté le plus de titres de champion d'Europe ?", a:["Atlético Madrid","Real Madrid","Rayo Vallecano","Getafe"], c:1},
+    {q:"Quel joueur argentin est capitaine de la sélection lors de la Coupe du Monde 2026, sa 6e participation ?", a:["Ángel Di María","Lionel Messi","Julián Álvarez","Rodrigo De Paul"], c:1},
+    {q:"Quelle compétition regroupe chaque année les meilleurs clubs d'Europe ?", a:["La Copa Libertadores","La Ligue des Champions","La Coupe du Monde des Clubs","L'Europa League"], c:1},
+    {q:"Quelle compétition sud-américaine équivaut à la Ligue des Champions européenne ?", a:["Copa América","Copa Libertadores","Copa Sudamericana","Recopa"], c:1},
+    {q:"Quel joueur brésilien est surnommé 'O Fenômeno' ?", a:["Ronaldinho","Ronaldo Nazário","Romário","Rivaldo"], c:1},
+    {q:"Sur quel continent se joue traditionnellement la Copa América ?", a:["Amérique du Sud","Amérique du Nord","Afrique","Europe"], c:0},
+    {q:"Combien de temps dure la prolongation au total (addition des deux périodes) ?", a:["10 minutes","15 minutes","20 minutes","30 minutes"], c:3},
+    {q:"Que se passe-t-il si le score est toujours égal après les prolongations en phase à élimination directe ?", a:["Match nul officiel","Rejouer le match un autre jour","Séance de tirs au but","Le plus petit total de fautes gagne"], c:2},
+    {q:"Quel est le nom du trophée remis à l'équipe championne du monde ?", a:["La Coupe Jules Rimet","Le Trophée FIFA de la Coupe du Monde","La Coupe d'Or","Le Ballon Mondial"], c:1},
+    {q:"Quel joueur norvégien brille comme attaquant à Manchester City et en sélection ?", a:["Martin Ødegaard","Erling Haaland","Alexander Sørloth","Mohamed Elyounoussi"], c:1},
+    {q:"Quel jeune joueur du FC Barcelone a terminé sur le podium du Ballon d'Or 2025 ?", a:["Pedri","Lamine Yamal","Gavi","Fermín López"], c:1},
+    {q:"Quel gardien a remporté le Trophée Yashin masculin (meilleur gardien) en 2025 ?", a:["Gianluigi Donnarumma","Mike Maignan","Marc-André ter Stegen","Alisson Becker"], c:0},
+    {q:"Quelle joueuse espagnole a remporté le Ballon d'Or féminin trois années de suite (2023-2025) ?", a:["Alexia Putellas","Aitana Bonmatí","Jenni Hermoso","Mariona Caldentey"], c:1},
+    {q:"Quel club anglais a été sacré 'Club féminin de l'année' au Ballon d'Or 2025 ?", a:["Chelsea","Manchester City","Arsenal","Manchester United"], c:2},
+    {q:"Quelle ligue nord-américaine accueille des stars comme Lionel Messi (à l'Inter Miami) ?", a:["USL Championship","MLS (Major League Soccer)","NASL","Liga MX"], c:1},
+    {q:"Quel pays comptait le plus de titres de Coupe du Monde féminine avant 2023 ?", a:["Allemagne","Norvège","États-Unis","Brésil"], c:2},
+    {q:"Quels pays ont co-organisé la Coupe du Monde féminine 2023 ?", a:["Australie et Nouvelle-Zélande","France","Canada","Angleterre"], c:0},
+    {q:"Quelle est la circonférence réglementaire d'un ballon de football ?", a:["Environ 50 cm","Environ 68-70 cm","Environ 90 cm","Environ 100 cm"], c:1},
+    {q:"Quelle sanction reçoit un joueur qui reçoit un deuxième carton jaune dans le même match ?", a:["Rien de plus","Un carton rouge (expulsion)","Un penalty contre son équipe","Une amende automatique"], c:1},
+    {q:"Comment appelle-t-on un match qui se termine 0-0 ?", a:["Un blanc","Un match nul vierge","Un score neutre","Un forfait"], c:1},
+    {q:"Quelle équipe a remporté la toute première Coupe du Monde de l'histoire en 1930 ?", a:["Argentine","Brésil","Uruguay","Italie"], c:2},
+    {q:"Quel pays a organisé et remporté la Coupe du Monde 1998 ?", a:["Brésil","France","Italie","Allemagne"], c:1},
+    {q:"Combien de Coupes du Monde l'Italie a-t-elle remportées ?", a:["2","3","4","5"], c:2},
+  ];
+
+  const startScreen = document.getElementById('startScreen');
+  const quizScreen = document.getElementById('quizScreen');
+  const endScreen = document.getElementById('endScreen');
+  const beginBtn = document.getElementById('beginBtn');
+  const qnumEl = document.getElementById('qnum');
+  const liveScoreEl = document.getElementById('liveScore');
+  const timerFill = document.getElementById('timerFill');
+  const questionText = document.getElementById('questionText');
+  const answersWrap = document.getElementById('answersWrap');
+  const finalScoreEl = document.getElementById('finalScore');
+  const finalDetail = document.getElementById('finalDetail');
+  const playerNameInput = document.getElementById('playerName');
+  const submitScoreBtn = document.getElementById('submitScoreBtn');
+  const replayBtn = document.getElementById('replayBtn');
+  const leaderboardPreview = document.getElementById('leaderboardPreview');
+  const leaderboardFull = document.getElementById('leaderboardFull');
+
+  const ROUND_SIZE = 10;
+  const TIME_PER_Q = 10000; // ms
+  let roundQuestions = [], currentIndex = 0, score = 0, correctCount = 0;
+  let timerStart = 0, timerRAF = null, answered = false;
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+
+  function showScreen(el){
+    [startScreen, quizScreen, endScreen].forEach(s=>s.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function startQuiz(){
+    roundQuestions = shuffle(QUESTIONS).slice(0, ROUND_SIZE);
+    currentIndex = 0; score = 0; correctCount = 0;
+    showScreen(quizScreen);
+    nextQuestion();
+  }
+
+  function nextQuestion(){
+    if (currentIndex >= roundQuestions.length){ endQuiz(); return; }
+    answered = false;
+    const item = roundQuestions[currentIndex];
+    qnumEl.textContent = 'Question ' + (currentIndex+1) + '/' + roundQuestions.length;
+    liveScoreEl.textContent = score;
+    questionText.textContent = item.q;
+    answersWrap.innerHTML = '';
+    const order = shuffle(item.a.map((text,i)=>({text, isCorrect: i===item.c})));
+    order.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', ()=> selectAnswer(btn, opt.isCorrect));
+      answersWrap.appendChild(btn);
+    });
+    timerStart = performance.now();
+    cancelAnimationFrame(timerRAF);
+    tickTimer();
+  }
+
+  function tickTimer(){
+    const elapsed = performance.now() - timerStart;
+    const pct = Math.max(0, 1 - elapsed/TIME_PER_Q);
+    timerFill.style.width = (pct*100)+'%';
+    if (pct <= 0 && !answered){
+      answered = true;
+      revealAnswer(null);
+      return;
+    }
+    if (!answered) timerRAF = requestAnimationFrame(tickTimer);
+  }
+
+  function selectAnswer(btn, isCorrect){
+    if (answered) return;
+    answered = true;
+    cancelAnimationFrame(timerRAF);
+    if (isCorrect){
+      const elapsed = performance.now() - timerStart;
+      const speedBonus = Math.max(0, Math.round((1 - elapsed/TIME_PER_Q) * 50));
+      score += 100 + speedBonus;
+      correctCount += 1;
+    }
+    revealAnswer(btn);
+  }
+
+  function revealAnswer(clickedBtn){
+    const buttons = answersWrap.querySelectorAll('.answer-btn');
+    const item = roundQuestions[currentIndex];
+    buttons.forEach(b=>{
+      b.classList.add('disabled');
+      if (b.textContent === item.a[item.c]) b.classList.add('correct');
+      else if (b === clickedBtn) b.classList.add('wrong');
+    });
+    setTimeout(()=>{ currentIndex += 1; nextQuestion(); }, 900);
+  }
+
+  function endQuiz(){
+    finalScoreEl.textContent = score;
+    finalDetail.textContent = correctCount + '/' + roundQuestions.length + ' bonnes réponses';
+    showScreen(endScreen);
+    renderLeaderboard(leaderboardFull);
+  }
+
+  async function renderLeaderboard(targetEl){
+    targetEl.innerHTML = 'Chargement…';
+    try{
+      const list = await window.storage.list('score:', true);
+      if (!list || !list.keys || list.keys.length === 0){
+        targetEl.innerHTML = '<div class="subtle">Sois le premier au classement !</div>';
+        return;
+      }
+      const entries = [];
+      for (const key of list.keys){
+        try{
+          const res = await window.storage.get(key, true);
+          if (res) entries.push(JSON.parse(res.value));
+        } catch(e){}
+      }
+      entries.sort((a,b)=> b.score - a.score);
+      const top = entries.slice(0,10);
+      targetEl.innerHTML = top.map((e,i)=>
+        '<div class="lb-row"><span class="rank">#'+(i+1)+'</span><span class="lbname">'+escapeHtml(e.name)+'</span><span class="lbscore">'+e.score+'</span></div>'
+      ).join('');
+    } catch(e){
+      targetEl.innerHTML = '<div class="subtle">Classement indisponible</div>';
+    }
+  }
+  function escapeHtml(str){
+    const d = document.createElement('div'); d.textContent = str; return d.innerHTML;
+  }
+
+  submitScoreBtn.addEventListener('click', async ()=>{
+    const name = (playerNameInput.value || 'Anonyme').trim().slice(0,18) || 'Anonyme';
+    submitScoreBtn.textContent = 'Enregistrement…';
+    submitScoreBtn.disabled = true;
+    try{
+      const key = 'score:' + name.replace(/[^a-zA-Z0-9_-]/g,'') + ':' + Date.now();
+      await window.storage.set(key, JSON.stringify({name, score, date: Date.now()}), true);
+      submitScoreBtn.textContent = '✓ Score enregistré';
+      renderLeaderboard(leaderboardFull);
+    } catch(e){
+      submitScoreBtn.textContent = 'Erreur, réessaie';
+      submitScoreBtn.disabled = false;
+    }
+  });
+
+  beginBtn.addEventListener('click', startQuiz);
+  replayBtn.addEventListener('click', startQuiz);
+
+  renderLeaderboard(leaderboardPreview);
+})();
+</script>
+</body>
+</html>
